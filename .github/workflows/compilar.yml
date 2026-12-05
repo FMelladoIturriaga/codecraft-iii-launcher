@@ -90,7 +90,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v6
         with:
           name: CodeCraft-III-setup
 
@@ -98,7 +98,12 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $sdk = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64' | Sort-Object Name -Descending | Select-Object -First 1
+          # El SDK más nuevo que traiga makeappx.exe y makepri.exe.
+          $sdk = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64' |
+            Where-Object { (Test-Path (Join-Path $_.FullName 'makeappx.exe')) -and (Test-Path (Join-Path $_.FullName 'makepri.exe')) } |
+            Sort-Object { [version]$_.Parent.Name } -Descending | Select-Object -First 1
+          if (-not $sdk) { throw 'no encontré makeappx/makepri en el Windows SDK' }
+          Write-Host "SDK: $($sdk.FullName)"
           $makeappx = Join-Path $sdk.FullName 'makeappx.exe'
           $makepri = Join-Path $sdk.FullName 'makepri.exe'
           $version = (Select-String -Path main.go -Pattern 'VersionInstalador = "([^"]+)"').Matches[0].Groups[1].Value + '.0'
