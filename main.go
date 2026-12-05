@@ -11,7 +11,7 @@ import (
 )
 
 // VersionInstalador se cambia al publicar (también con -ldflags "-X main.VersionInstalador=...").
-var VersionInstalador = "0.2.0"
+var VersionInstalador = "0.3.0"
 
 //go:embed all:web
 var web embed.FS
@@ -30,6 +30,11 @@ func main() {
 			app.desinstalar = true
 		case "--jugar":
 			app.jugarAlAbrir = true
+		case "--diagnostico":
+			// Sin ventana: deja en registro.txt cómo se ve el sistema (lo usa el CI
+			// para probar el paquete de la Store) y termina.
+			registrarInicio()
+			return
 		case "--borrar-setup":
 			// Sin ventana: solo borra el setup que acaba de instalar y termina.
 			borrarSetup()
@@ -41,8 +46,11 @@ func main() {
 	// launcher está abierto, el setup igual tiene que poder abrirse.
 	candado := "codecraft-iii-setup"
 	if corriendoInstalado() {
-		ancho, alto = 656, 519
 		candado = "codecraft-iii-launcher"
+		// La versión de la Store abre primero como instalador.
+		if !tienda() || leerEstado().Instalado {
+			ancho, alto = 656, 519
+		}
 	}
 	err := wails.Run(&options.App{
 		Title:            "CodeCraft III",

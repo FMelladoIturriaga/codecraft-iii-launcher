@@ -153,7 +153,7 @@ async function instalar() {
       (elegido === "prism" ? "Desde ahora, doble clic ahí y entras directo al server."
         : elegido === "modrinth" ? "Modrinth App va a importar el perfil: acepta y espera que termine."
         : "Desde ahí se abre el launcher con el perfil CodeCraft III elegido.") +
-      "<br>Este instalador se borra solo al cerrar: ya no lo necesitas.";
+      (info.tienda ? "" : "<br>Este instalador se borra solo al cerrar: ya no lo necesitas.");
     mostrar("p-listo");
   } catch (err) {
     clearInterval(reloj);

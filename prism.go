@@ -202,6 +202,12 @@ func instalarPrismPortable() error {
 	if existe(filepath.Join(dest, "prismlauncher.exe")) && !existe(marca) {
 		return nil
 	}
+	if tienda() {
+		// La versión de la Store no instala programas de otros: se abre la
+		// página oficial de Prism para que el jugador lo instale.
+		abrirURL("https://prismlauncher.org/download/windows/")
+		return fmt.Errorf("instala Prism Launcher desde la página que se abrió y vuelve a apretar Instalar (o elige otro launcher)")
+	}
 	url, err := urlPrismPortable()
 	if err != nil {
 		return err
