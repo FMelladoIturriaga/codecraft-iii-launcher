@@ -34,7 +34,7 @@ En Windows (PowerShell): `$env:CGO_ENABLED=0; go build -trimpath -tags desktop,p
 
 ## Publicar una versión nueva (cómo llegan las actualizaciones)
 
-- **Launcher (este repo):** sube `VersionInstalador` en `main.go` y la versión en `winres/recurso.rc`, y crea el tag `vX.Y.Z` (por ejemplo desde Releases > Draft a new release > tag nuevo). GitHub Actions (`.github/workflows/compilar.yml`) prueba, compila, firma con SignPath (cuando esté activo) y crea el release con `CodeCraft-III-setup.exe` y `SHA256.txt`. La página siempre baja el .exe de `releases/latest`.
+- **Launcher (este repo):** sube `VersionInstalador` en `main.go` y la versión en `winres/recurso.rc`, y publica un release con tag nuevo `vX.Y.Z` desde Releases > Draft a new release (sin adjuntar nada). GitHub Actions (`.github/workflows/compilar.yml`) prueba, compila, firma con SignPath (cuando esté activo) y le sube `CodeCraft-III-setup.exe` y `SHA256.txt` a ese release en unos 2 minutos. La página siempre baja el .exe de `releases/latest`.
 - **Mod:** sus releases siguen en [codecraft-iii-web](https://github.com/FMelladoIturriaga/codecraft-iii-web) (tag = versión del mod). El mod los revisa al abrir el juego.
 - **Manifiesto:** `sitio/descargas/manifiesto.json` en `codecraft-iii-web` (GitHub Pages) lo lee el mini launcher cada vez que se abre. Si su `version` es mayor que la instalada, **Jugar** actualiza antes de abrir; si trae `instalador` con versión mayor, el launcher se reemplaza solo. Se genera con `python herramientas/generar_manifiesto.py --version X.Y.Z --mod codecraft-X.Y.Z.jar --instalador CodeCraft-III-setup.exe`.
 

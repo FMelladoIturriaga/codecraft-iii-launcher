@@ -1,13 +1,15 @@
 # Compila CodeCraft-III-setup.exe desde este repo en un runner de GitHub.
-# Al subir un tag vX.Y.Z crea el release con el .exe.
+# Al publicar un release con tag vX.Y.Z (desde la web de GitHub), compila,
+# firma y le sube el .exe y SHA256.txt a ese mismo release.
 # Cuando SignPath apruebe el proyecto se activa el paso de firma (ver CODE_SIGNING.md).
 name: Compilar
 
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -72,11 +74,10 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != ''
         run: cp firmado/CodeCraft-III-setup.exe CodeCraft-III-setup.exe
 
-      - name: Crear el release
+      - name: Subir el .exe al release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum CodeCraft-III-setup.exe | tee SHA256.txt
-          gh release create "$GITHUB_REF_NAME" CodeCraft-III-setup.exe SHA256.txt \
-            --title "CodeCraft III Launcher ${GITHUB_REF_NAME#v}" --notes "Instalador y launcher de CodeCraft III ${GITHUB_REF_NAME#v}. SHA-256 en SHA256.txt."
+          gh release upload "$GITHUB_REF_NAME" CodeCraft-III-setup.exe SHA256.txt --clobber --repo "$GITHUB_REPOSITORY"
