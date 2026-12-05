@@ -18,9 +18,9 @@ jobs:
   compilar:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
 
@@ -35,7 +35,9 @@ jobs:
             echo "El tag $GITHUB_REF_NAME no calza con VersionInstalador $VERSION" && exit 1
           fi
           grep -q "\"ProductVersion\", \"$VERSION\"" winres/recurso.rc || { echo "winres/recurso.rc no tiene la versión $VERSION"; exit 1; }
-          cd winres && llvm-windres --target=pe-x86-64 -i recurso.rc -o ../rsrc_windows_amd64.syso
+          WINDRES=$(command -v llvm-windres || ls /usr/bin/llvm-windres-* /usr/lib/llvm-*/bin/llvm-windres 2>/dev/null | head -1)
+          [ -n "$WINDRES" ] || { echo "no encontré llvm-windres"; exit 1; }
+          cd winres && "$WINDRES" --target=pe-x86-64 -i recurso.rc -o ../rsrc_windows_amd64.syso
 
       - name: Compilar para Windows
         env:
