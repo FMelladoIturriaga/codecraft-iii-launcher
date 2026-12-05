@@ -3,8 +3,8 @@
 1 ICON "icono.ico"
 
 1 VERSIONINFO
-FILEVERSION 0,2,0,0
-PRODUCTVERSION 0,2,0,0
+FILEVERSION 0,3,0,0
+PRODUCTVERSION 0,3,0,0
 BEGIN
   BLOCK "StringFileInfo"
   BEGIN
@@ -12,9 +12,9 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "Asterx Studios"
       VALUE "FileDescription", "CodeCraft III"
-      VALUE "FileVersion", "0.2.0"
+      VALUE "FileVersion", "0.3.0"
       VALUE "ProductName", "CodeCraft III"
-      VALUE "ProductVersion", "0.2.0"
+      VALUE "ProductVersion", "0.3.0"
       VALUE "OriginalFilename", "CodeCraft-III-setup.exe"
       VALUE "LegalCopyright", "Asterx Studios"
     END

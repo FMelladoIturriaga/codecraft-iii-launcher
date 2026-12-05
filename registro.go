@@ -35,5 +35,5 @@ func registrar(formato string, args ...any) {
 func registrarInicio() {
 	registrar("==== CodeCraft III launcher %s (%s/%s) ====", VersionInstalador, runtime.GOOS, runtime.GOARCH)
 	yo, _ := os.Executable()
-	registrar("ejecutable: %s (instalado: %v)", yo, corriendoInstalado())
+	registrar("ejecutable: %s (instalado: %v, Microsoft Store: %v)", yo, corriendoInstalado(), tienda())
 }

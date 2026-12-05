@@ -81,3 +81,71 @@ jobs:
         run: |
           sha256sum CodeCraft-III-setup.exe | tee SHA256.txt
           gh release upload "$GITHUB_REF_NAME" CodeCraft-III-setup.exe SHA256.txt --clobber --repo "$GITHUB_REPOSITORY"
+
+  # Paquete MSIX para la Microsoft Store (la Store lo firma al publicarlo)
+  # y uno de prueba que se instala sin firma con Add-AppxPackage -AllowUnsigned.
+  msix:
+    needs: compilar
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v6
+        with:
+          name: CodeCraft-III-setup
+
+      - name: Armar los paquetes
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # El SDK más nuevo que traiga makeappx.exe y makepri.exe.
+          $sdk = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64' |
+            Where-Object { (Test-Path (Join-Path $_.FullName 'makeappx.exe')) -and (Test-Path (Join-Path $_.FullName 'makepri.exe')) } |
+            Sort-Object { [version]$_.Parent.Name } -Descending | Select-Object -First 1
+          if (-not $sdk) { throw 'no encontré makeappx/makepri en el Windows SDK' }
+          Write-Host "SDK: $($sdk.FullName)"
+          $makeappx = Join-Path $sdk.FullName 'makeappx.exe'
+          $makepri = Join-Path $sdk.FullName 'makepri.exe'
+          $version = (Select-String -Path main.go -Pattern 'VersionInstalador = "([^"]+)"').Matches[0].Groups[1].Value + '.0'
+          $id = Get-Content msix/identidad.json -Raw | ConvertFrom-Json
+          $paquetes = @(@{ Archivo = 'CodeCraft-III-prueba.msix'; Nombre = 'AsterxStudios.CodeCraftIII.Prueba'
+                           Publicador = 'CN=Asterx Studios, OID.2.25.311729368913984317654407730594956997722=1'; Visible = 'Asterx Studios' })
+          if ($id.nombre) {
+            $paquetes += @{ Archivo = 'CodeCraft-III-store.msix'; Nombre = $id.nombre; Publicador = $id.publicador; Visible = $id.publicadorVisible }
+          } else { Write-Host '::notice::msix/identidad.json vacío: solo se arma el paquete de prueba' }
+          New-Item -ItemType Directory -Force salida | Out-Null
+          foreach ($p in $paquetes) {
+            Remove-Item -Recurse -Force capa -ErrorAction SilentlyContinue
+            New-Item -ItemType Directory capa | Out-Null
+            Copy-Item CodeCraft-III-setup.exe capa/CodeCraftIII.exe
+            Copy-Item -Recurse msix/Assets capa/Assets
+            $xml = (Get-Content msix/AppxManifest.xml -Raw).Replace('{NOMBRE}', $p.Nombre).Replace('{PUBLICADOR}', [Security.SecurityElement]::Escape($p.Publicador)).Replace('{PUBLICADOR_VISIBLE}', [Security.SecurityElement]::Escape($p.Visible)).Replace('{VERSION}', $version)
+            Set-Content -Path capa/AppxManifest.xml -Value $xml -Encoding utf8NoBOM
+            & $makepri createconfig /cf priconfig.xml /dq es-ES /o | Out-Null
+            & $makepri new /pr capa /cf priconfig.xml /mn capa/AppxManifest.xml /of capa/resources.pri /o
+            if ($LASTEXITCODE) { throw "makepri falló" }
+            & $makeappx pack /d capa /p "salida/$($p.Archivo)" /o
+            if ($LASTEXITCODE) { throw "makeappx falló" }
+          }
+          Get-ChildItem salida
+
+      - name: Probar el paquete de prueba en este Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-AppxPackage -Path salida/CodeCraft-III-prueba.msix -AllowUnsigned
+          $pkg = Get-AppxPackage AsterxStudios.CodeCraftIII.Prueba
+          $pkg | Format-List Name, PackageFamilyName, Version, InstallLocation
+          $alias = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\codecraft-iii.exe'
+          Start-Process -FilePath $alias -ArgumentList '--diagnostico' -Wait
+          # El registro tiene que quedar en la carpeta REAL de AppData (sin virtualizar).
+          $registro = Join-Path $env:APPDATA 'CodeCraft III\registro.txt'
+          Get-Content $registro
+          if (-not (Select-String -Path $registro -Pattern 'Microsoft Store: true' -Quiet)) { throw 'no se detectó la versión de la Store' }
+          Remove-AppxPackage $pkg.PackageFullName
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CodeCraft-III-msix
+          path: salida/*.msix
+          if-no-files-found: error

@@ -262,6 +262,14 @@ func abrirArchivo(ruta string) error {
 func abrirURL(url string) error { return abrirArchivo(url) }
 
 func lanzar(exe string, args ...string) error {
+	if tienda() {
+		pid, err := lanzarFuera(exe, args...)
+		if err == nil {
+			registrar("lanzar fuera del paquete %s %v: ok (pid %d)", exe, args, pid)
+			return nil
+		}
+		registrar("lanzar fuera del paquete %s: ERROR %v, pruebo normal", exe, err)
+	}
 	c := exec.Command(exe, args...)
 	c.Dir = filepath.Dir(exe)
 	c.SysProcAttr = &syscall.SysProcAttr{CreationFlags: 0x00000008 | 0x00000200} // DETACHED_PROCESS | NEW_PROCESS_GROUP

@@ -256,3 +256,34 @@ func TestQuitarSetup(t *testing.T) {
 		t.Fatal("no borró el setup")
 	}
 }
+
+// En la versión de la Store no se copia el .exe, no se registra un
+// desinstalador propio y el acceso del escritorio abre la app por su id.
+func TestInstalarTienda(t *testing.T) {
+	dir := prepararEntorno(t)
+	t.Setenv("CODECRAFT_TIENDA", "1")
+	t.Setenv("CODECRAFT_OFICIAL", "1")
+	os.MkdirAll(filepath.Join(dir, ".minecraft"), 0o755)
+	a := &App{man: cargarManifiestoInterno()}
+	if err := a.Instalar(Opciones{Launcher: "oficial", Escritorio: true, RAM: 4096}); err != nil {
+		t.Fatal(err)
+	}
+	e := leerEstado()
+	if !e.Instalado || e.Setup != nil {
+		t.Fatalf("estado mal: %+v", e)
+	}
+	if existe(rutaInstalada()) {
+		t.Fatal("la versión de la Store no debe copiarse")
+	}
+	if !existe(filepath.Join(carpetaEscritorio(), "CodeCraft III.lnk")) {
+		t.Fatal("falta el acceso del escritorio")
+	}
+	if !corriendoInstalado() {
+		t.Fatal("la versión de la Store siempre es el launcher instalado")
+	}
+	// Sin Prism instalado no se baja: se pide instalarlo desde su página.
+	t.Setenv("CODECRAFT_PRISM", "")
+	if err := a.Instalar(Opciones{Launcher: "prism", Escritorio: true, RAM: 4096}); err == nil {
+		t.Fatal("en la Store no se debe bajar Prism")
+	}
+}

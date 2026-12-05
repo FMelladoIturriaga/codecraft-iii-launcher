@@ -47,6 +47,7 @@ type InfoInicio struct {
 	HayServer    bool        `json:"hayServer"`
 	RAMTotal     int         `json:"ramTotal"`
 	AutoJugar    bool        `json:"autoJugar"` // apretar Jugar apenas abre
+	Tienda       bool        `json:"tienda"`    // versión de la Microsoft Store
 	NombreLaunch string      `json:"nombreLauncher"`
 }
 
@@ -58,7 +59,12 @@ type Progreso struct {
 
 func rutaInstalada() string { return filepath.Join(carpetaBase(), "CodeCraft III.exe") }
 
+// corriendoInstalado dice si este es el mini launcher instalado (y no el
+// setup descargado). En la versión de la Store siempre lo es.
 func corriendoInstalado() bool {
+	if tienda() {
+		return true
+	}
 	yo, err := os.Executable()
 	if err != nil {
 		return false
@@ -91,6 +97,7 @@ func (a *App) Inicio() InfoInicio {
 		Carpeta:    carpetaBase(),
 		HayServer:  m.Servidor.Direccion != "",
 		RAMTotal:   ramTotalMB(),
+		Tienda:     tienda(),
 	}
 	for _, l := range launchers() {
 		d := l.Detectar()
@@ -107,6 +114,9 @@ func (a *App) Inicio() InfoInicio {
 			if info.Launchers[i].ID == "prism" {
 				info.Launchers[i].Encontrado = true
 				info.Launchers[i].Detalle = "No tienes launcher: lo instalamos por ti"
+				if tienda() {
+					info.Launchers[i].Detalle = "No tienes launcher: te abrimos su página"
+				}
 			}
 		}
 	}
@@ -121,9 +131,12 @@ func (a *App) Inicio() InfoInicio {
 			info.Modo = "desinstalar"
 		}
 	}
-	if corriendoInstalado() {
+	if corriendoInstalado() && !tienda() {
+		// En la Store, Windows actualiza la app y no hay setup que borrar.
 		go a.autoActualizarse(m)
 		go borrarSetup()
+	}
+	if corriendoInstalado() {
 		a.mu.Lock()
 		info.AutoJugar, a.jugarAlAbrir = a.jugarAlAbrir, false
 		a.mu.Unlock()
@@ -257,14 +270,21 @@ func (a *App) instalar(op Opciones) error {
 	listo("Perfil CodeCraft III")
 
 	avisar("Acceso directo")
-	exe, err := a.copiarme()
-	if err != nil {
-		return err
+	var errAcceso error
+	if tienda() {
+		// La Store ya puso CodeCraft III en el menú Inicio y lo desinstala ella.
+		errAcceso = crearAccesoTienda(filepath.Join(carpetaEscritorio(), "CodeCraft III.lnk"))
+	} else {
+		exe, err := a.copiarme()
+		if err != nil {
+			return err
+		}
+		escribirSeguro(filepath.Join(carpetaBase(), "icono.ico"), iconoICO)
+		registrarDesinstalador(exe, m.Version)
+		errAcceso = crearAccesos(exe, e.Escritorio)
 	}
-	escribirSeguro(filepath.Join(carpetaBase(), "icono.ico"), iconoICO)
-	registrarDesinstalador(exe, m.Version)
 	// Sin acceso directo igual se puede jugar: no se corta la instalación.
-	if err := crearAccesos(exe, e.Escritorio); err != nil {
+	if err := errAcceso; err != nil {
 		registrar("acceso directo: ERROR %v", err)
 		listo("No se pudo crear el acceso directo: vuelve a abrir este instalador para crearlo")
 	} else if e.Escritorio {
@@ -275,7 +295,9 @@ func (a *App) instalar(op Opciones) error {
 
 	e.Instalado = true
 	e.Version = m.Version
-	anotarSetup(&e)
+	if !tienda() {
+		anotarSetup(&e)
+	}
 	if err := guardarEstado(e); err != nil {
 		return err
 	}
@@ -293,6 +315,14 @@ func (a *App) instalar(op Opciones) error {
 // Terminar cierra el setup y abre el launcher instalado: con jugar=true
 // muestra su ventana y aprieta Jugar; si no, solo borra el setup sin ventana.
 func (a *App) Terminar(jugar bool) error {
+	if tienda() {
+		// No hay setup: esta misma ventana es el launcher.
+		if jugar {
+			return a.Jugar()
+		}
+		runtime.Quit(a.ctx)
+		return nil
+	}
 	arg := "--borrar-setup"
 	if jugar {
 		arg = "--jugar"
@@ -447,6 +477,10 @@ func (a *App) Desinstalar(guardar bool) (string, error) {
 	quitarRegistro()
 	if guardar {
 		aviso = strings.TrimSpace(aviso + " Tus capturas y opciones quedaron en Documentos\\CodeCraft III (respaldo).")
+	}
+	if tienda() {
+		// La app de la Store solo la puede quitar Windows.
+		aviso = strings.TrimSpace(aviso + " Para quitar también el programa: menú Inicio, clic derecho en CodeCraft III y Desinstalar.")
 	}
 	a.borrar = true
 	return aviso, nil
