@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CodeCraft III</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div id="lienzo" class="grande">
+
+<!-- Cargando -->
+<div class="pantalla on" id="p-cargando"><div class="col centro">
+  <div class="titulo"><span class="sombra">CodeCraft III</span><span class="t">CodeCraft III</span></div>
+  <div class="sub" style="margin-top:20px">Buscando novedades…</div>
+</div></div>
+
+<!-- 1. Instalador: opciones -->
+<div class="pantalla" id="p-instalar"><div class="cuerpo col">
+  <div class="cab fijo">
+    <div><div class="titulo"><span class="sombra">CodeCraft III</span><span class="t">CodeCraft III</span></div>
+      <div class="sub">Instalador · versión <span class="v-paquete"></span></div></div>
+    <img class="logo-asterx" src="img/asterx_studios.png" alt="Asterx Studios">
+  </div>
+  <div class="crece">
+    <div class="lbl">¿Con qué launcher juegas?</div>
+    <div class="launchers" id="launchers-i"></div>
+    <div class="lbl">Opciones</div>
+    <div id="opciones-i"></div>
+    <div class="avanzado" id="avanzado-i"></div>
+    <div class="aviso-escritorio">» Se crea un acceso directo CodeCraft III en tu escritorio.</div>
+  </div>
+  <div class="abajo fijo">
+    <span class="osc" style="flex:none">Carpeta:</span><span class="ruta" id="ruta-i"></span>
+    <span class="botones-i"><a class="btn g" id="b-avanzado">Avanzado</a><a class="btn" id="b-instalar">Instalar</a></span>
+  </div>
+</div></div>
+
+<!-- 2. Instalando -->
+<div class="pantalla" id="p-instalando"><div class="cuerpo col">
+  <div class="cab fijo">
+    <div><div class="titulo"><span class="sombra">CodeCraft III</span><span class="t">CodeCraft III</span></div>
+      <div class="sub" id="instalando-sub">Instalando…</div></div>
+    <img class="logo-asterx" src="img/asterx_studios.png" alt="">
+  </div>
+  <div class="prog fijo"><div id="barra"></div></div>
+  <div class="sub fijo" style="text-align:right" id="pct">0 %</div>
+  <div class="lista crece" id="lista"></div>
+  <div class="consejo fijo" id="consejo"></div>
+</div></div>
+
+<!-- 3. Listo -->
+<div class="pantalla" id="p-listo"><div class="cuerpo col centro">
+  <div class="titulo"><span class="sombra">CodeCraft III</span><span class="t">CodeCraft III</span></div>
+  <div style="font-size:36px;margin-top:32px">¡Todo listo!</div>
+  <div class="gris" style="font-size:18px;margin-top:20px;line-height:1.8;max-width:720px" id="listo-texto"></div>
+  <div class="fila-botones" style="margin-top:32px"><a class="btn g" id="b-cerrar">Cerrar</a><a class="btn" id="b-jugar-ahora">Jugar ahora</a></div>
+</div></div>
+
+<!-- Error -->
+<div class="pantalla" id="p-error"><div class="cuerpo col centro">
+  <div style="font-size:36px" class="rojo-t fijo">Algo salió mal</div>
+  <div class="error-caja" id="error-texto"></div>
+  <div class="gris fijo" style="font-size:18px;margin-top:16px;line-height:1.5">No se borró nada tuyo. Revisa tu internet y vuelve a intentar.<br><span class="link" id="b-registro-e">Ver registro de diagnóstico</span></div>
+  <div class="fila-botones fijo"><a class="btn g" id="b-error-volver">Volver</a><a class="btn" id="b-reintentar">Reintentar</a></div>
+</div></div>
+
+<!-- 4. Mini launcher -->
+<div class="pantalla" id="p-launcher"><div class="mini col">
+  <img class="esm fijo" src="img/esmeraldas.png" alt="">
+  <div class="fijo"><div class="titulo"><span class="sombra">CodeCraft III</span><span class="t">CodeCraft III</span></div></div>
+  <div class="estado fijo" id="estado-l"></div>
+  <a class="btn jugar" id="b-jugar">Jugar</a>
+  <div class="fila">
+    <a class="btn g" id="b-reparar">Reparar</a>
+    <a class="btn g" id="b-opciones">Opciones</a>
+    <a class="btn rojo" id="b-desinstalar">Desinstalar</a>
+  </div>
+  <div class="nota fijo" id="nota-l"></div>
+  <div class="crece"></div>
+  <div class="pie fijo"><span id="pie-l"></span><img src="img/asterx_studios.png" alt="Asterx Studios"></div>
+</div></div>
+
+<!-- 5. Opciones del mini launcher -->
+<div class="pantalla" id="p-opciones"><div class="opciones-l col">
+  <h2 class="fijo">Opciones</h2>
+  <div class="crece">
+    <div class="lbl">Launcher</div>
+    <div class="launchers" id="launchers-o"></div>
+    <div class="lbl">Ajustes</div>
+    <div id="opciones-o"></div>
+    <div id="avanzado-o" style="font-size:18px"></div>
+    <div class="links"><span class="link" id="b-carpeta">Abrir la carpeta del juego</span><span class="link" id="b-registro">Ver registro de diagnóstico</span></div>
+  </div>
+  <div class="botones fijo"><a class="btn g" id="b-opc-volver">Volver</a><a class="btn" id="b-opc-guardar">Guardar</a></div>
+</div></div>
+
+<!-- 6. Confirmar desinstalar -->
+<div class="pantalla" id="p-desinstalar"><div class="dialogo col">
+  <h2 class="rojo-t">¿Desinstalar CodeCraft III?</h2>
+  <p>Se borra el perfil, los mods y el ícono del escritorio.<br>Tu Minecraft normal y tus otros mundos no se tocan.</p>
+  <div class="op" id="op-guardar"><div class="ck"></div>Guardar mis capturas y opciones</div>
+  <div class="botones"><a class="btn g" id="b-des-cancelar">Cancelar</a><a class="btn rojo" id="b-des-si">Desinstalar</a></div>
+</div></div>
+
+<!-- 7. Desinstalado -->
+<div class="pantalla" id="p-adios"><div class="dialogo col">
+  <h2>Listo, CodeCraft III se desinstaló</h2>
+  <p id="adios-texto">Gracias por jugar. Puedes volver cuando quieras desde la página.</p>
+  <div class="botones" style="width:240px;margin:28px auto 0"><a class="btn g" id="b-adios">Cerrar</a></div>
+</div></div>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>

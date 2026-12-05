@@ -1,0 +1,85 @@
+{
+  "version": "0.1.0",
+  "minecraft": "26.3",
+  "fabric": "0.20.1",
+  "servidor": {
+    "nombre": "CodeCraft III",
+    "direccion": ""
+  },
+  "mods": [
+    {
+      "id": "codecraft",
+      "nombre": "Mod CodeCraft III",
+      "archivo": "codecraft-0.1.0.jar",
+      "version": "0.1.0",
+      "url": "https://github.com/FMelladoIturriaga/codecraft-iii-web/releases/download/v0.1.0/codecraft-0.1.0.jar",
+      "sha1": "6087ba8408fd9020e3afd1a7fac791eb08573f14",
+      "sha512": "5e677ea778c3aff9d5dabcd8c6e719f90c8163e44d6f51a8d4bdb6734f2f7e0570757df93a2663393bb978871df2dda4c6f35cdcfe52cc18cba528df62d79449",
+      "tamano": 58020
+    },
+    {
+      "id": "fabric-api",
+      "nombre": "Fabric API",
+      "archivo": "fabric-api-0.168.0+26.3.jar",
+      "version": "0.168.0+26.3",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/MkVuWdxf/fabric-api-0.168.0%2B26.3.jar",
+      "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46",
+      "sha512": "5637dc2caeb6b1c397340f8066b4ec3db442ba1b1a4801a10a8f76e9466b2fd7bae0da856fd7cc38d1f32d0b40d530e3e5b18395e4eb26f9f54c86089e771e21",
+      "tamano": 1875408
+    }
+  ],
+  "rendimiento": [
+    {
+      "id": "sodium",
+      "nombre": "Sodium",
+      "archivo": "sodium-fabric-0.9.3+mc26.3.jar",
+      "version": "mc26.3-0.9.3-fabric",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/tFcTKXDx/sodium-fabric-0.9.3%2Bmc26.3.jar",
+      "sha1": "818009279d57d8c8c4fa814e685e7c9122f7677f",
+      "sha512": "fa087631e4677b571336974452ba2d21360c4f844325c1fe1695ee3907c3679212aea9081405c6793d55930b88661d62b615342453719a27cf11184946603dc4",
+      "tamano": 1914989
+    },
+    {
+      "id": "lithium",
+      "nombre": "Lithium",
+      "archivo": "lithium-fabric-0.26.4+mc26.3.jar",
+      "version": "mc26.3-0.26.4-fabric",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/Lal8mJGR/lithium-fabric-0.26.4%2Bmc26.3.jar",
+      "sha1": "b87fcae581c1ff1b3aac8314004c9d7616f90827",
+      "sha512": "033f85813b0bcafe848a55dd741b9b1a30685dcdf774a922507bf63716b16bfd0fc12856ffc4ca3c76a36f6dc73310a7dfdc4b6dc9e35c21a4482627b1d30b85",
+      "tamano": 921530
+    },
+    {
+      "id": "ferrite-core",
+      "nombre": "FerriteCore",
+      "archivo": "ferritecore-9.0.0-fabric.jar",
+      "version": "9.0.0-fabric",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/d5ddUdiB/ferritecore-9.0.0-fabric.jar",
+      "sha1": "eac76ff0f3753422c61b2c44487d0d195d88d4bc",
+      "sha512": "d81fa97e11784c19d42f89c2f433831d007603dd7193cee45fa177e4a6a9c52b384b198586e04a0f7f63cd996fed713322578bde9a8db57e1188854ae5cbe584",
+      "tamano": 72677
+    },
+    {
+      "id": "immediatelyfast",
+      "nombre": "ImmediatelyFast",
+      "archivo": "ImmediatelyFast-Fabric-1.17.1+26.3.jar",
+      "version": "1.17.1+26.3-fabric",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/3MP9UR23/ImmediatelyFast-Fabric-1.17.1%2B26.3.jar",
+      "sha1": "f565bbeb201f2305e81761429d3f1f47e1c3a321",
+      "sha512": "8e139589fd995bce3d485a34d92a07243964212f7ed2e4fc2f6de5b9a74d0f59b03252e7ce40c64e006cf3e21bed5de27b830d33ef048b286e041f6178ad8428",
+      "tamano": 99586
+    },
+    {
+      "id": "entityculling",
+      "nombre": "EntityCulling",
+      "archivo": "entityculling-fabric-1.12.2-mc26.3.jar",
+      "version": "1.12.2",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/42iHT1ru/entityculling-fabric-1.12.2-mc26.3.jar",
+      "sha1": "56c3a85e1e665526861a701e6fcd0d65e922dd11",
+      "sha512": "501bd756285ebbd887a63d57c4680da5d7b21877b07928ed6cbd33c354ecb7a288f1d62d60d83e6b7ffb22406ee3b1b53ec874a05f0daba790392fbf0a5c7d0c",
+      "tamano": 1522839
+    }
+  ],
+  "pagina": "https://fmelladoiturriaga.github.io/codecraft-iii-web/",
+  "discord": ""
+}

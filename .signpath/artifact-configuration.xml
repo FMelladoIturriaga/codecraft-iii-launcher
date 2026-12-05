@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Configuración de artefacto para SignPath: el artefacto que sube
+     GitHub Actions es un .zip con CodeCraft-III-setup.exe adentro, y solo
+     se firma ese .exe (Authenticode), con los datos de versión obligatorios. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <pe-file path="CodeCraft-III-setup.exe" product-name="CodeCraft III">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

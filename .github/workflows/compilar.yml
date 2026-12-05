@@ -1,0 +1,80 @@
+# Compila CodeCraft-III-setup.exe desde este repo en un runner de GitHub.
+# Al subir un tag vX.Y.Z crea el release con el .exe.
+# Cuando SignPath apruebe el proyecto se activa el paso de firma (ver CODE_SIGNING.md).
+name: Compilar
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  compilar:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Pruebas
+        run: go test ./...
+
+      - name: Ícono y datos de versión del .exe
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq llvm
+          VERSION=$(grep -oP 'VersionInstalador = "\K[^"]+' main.go)
+          if [[ "$GITHUB_REF" == refs/tags/v* && "${GITHUB_REF_NAME#v}" != "$VERSION" ]]; then
+            echo "El tag $GITHUB_REF_NAME no calza con VersionInstalador $VERSION" && exit 1
+          fi
+          grep -q "\"ProductVersion\", \"$VERSION\"" winres/recurso.rc || { echo "winres/recurso.rc no tiene la versión $VERSION"; exit 1; }
+          cd winres && llvm-windres --target=pe-x86-64 -i recurso.rc -o ../rsrc_windows_amd64.syso
+
+      - name: Compilar para Windows
+        env:
+          GOOS: windows
+          GOARCH: amd64
+          CGO_ENABLED: "0"
+        run: go build -trimpath -tags desktop,production -ldflags "-H windowsgui -s -w" -o CodeCraft-III-setup.exe .
+
+      - name: Subir el .exe sin firmar
+        id: sin-firmar
+        uses: actions/upload-artifact@v4
+        with:
+          name: CodeCraft-III-setup
+          path: CodeCraft-III-setup.exe
+          if-no-files-found: error
+
+      # Firma con SignPath (se activa cuando aprueben el proyecto y existan
+      # los secretos SIGNPATH_API_TOKEN y la variable SIGNPATH_ORGANIZATION_ID).
+      - name: Firmar con SignPath
+        if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: codecraft-iii-launcher
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ steps.sin-firmar.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: firmado
+
+      - name: Usar el .exe firmado
+        if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != ''
+        run: cp firmado/CodeCraft-III-setup.exe CodeCraft-III-setup.exe
+
+      - name: Crear el release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum CodeCraft-III-setup.exe | tee SHA256.txt
+          gh release create "$GITHUB_REF_NAME" CodeCraft-III-setup.exe SHA256.txt \
+            --title "CodeCraft III Launcher ${GITHUB_REF_NAME#v}" --notes "Instalador y launcher de CodeCraft III ${GITHUB_REF_NAME#v}. SHA-256 en SHA256.txt."

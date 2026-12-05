@@ -1,0 +1,26 @@
+// Recursos del .exe de Windows: ícono de las tres esmeraldas y datos de versión.
+// Se compila con: llvm-windres --target=pe-x86-64 -i winres/recurso.rc -o rsrc_windows_amd64.syso
+1 ICON "icono.ico"
+
+1 VERSIONINFO
+FILEVERSION 0,2,0,0
+PRODUCTVERSION 0,2,0,0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "Asterx Studios"
+      VALUE "FileDescription", "CodeCraft III"
+      VALUE "FileVersion", "0.2.0"
+      VALUE "ProductName", "CodeCraft III"
+      VALUE "ProductVersion", "0.2.0"
+      VALUE "OriginalFilename", "CodeCraft-III-setup.exe"
+      VALUE "LegalCopyright", "Asterx Studios"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0409, 1200
+  END
+END
